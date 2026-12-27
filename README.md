@@ -64,10 +64,10 @@ Your agent asks for what is missing, builds the film in a new folder, shows you 
 Prefer to do it by hand? Copy a `template/` folder, run `npm install`, edit `product.js`, then:
 
 ```
-node studio.cjs check              finds doubled motion, cut-off text and leftover example text
+node studio.cjs check              tests the film and finds leftover example text
 node studio.cjs sheet              the whole film as one picture
 node studio.cjs draft              a quick version
-node studio.cjs final              1080p, 60 fps, motion blur (--4k for 4K)
+node studio.cjs final              1080p with motion blur (--4k for 4K)
 ```
 
 Add `--format reel` for vertical (Launch, Story and Glass).

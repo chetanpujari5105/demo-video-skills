@@ -158,8 +158,8 @@ async function check() {
   for (const t of [...at].reverse()) B[t] = createHash('md5').update(await q.shot(t)).digest('hex');
   const diff = at.filter(t => A[t] !== B[t]);
   say(!diff.length, `same picture every time (${at.length} moments)${diff.length ? ', differs at ' + diff.join(', ') : ''}`);
-  const left = await p.evaluate(() => { const all = document.getElementById('stage').textContent + JSON.stringify(BRAND); return BRAND.name === 'Nookbox' ? [] : ['Nookbox', 'nookbox', 'Spring launch', 'Poster.png', 'Mira', 'final_v7'].filter(w => all.includes(w)); });
-  say(!left.length, 'no sample content left' + (left.length ? ': ' + left.join(', ') + ' (see product.js and app.js)' : ''));
+  const left = await p.evaluate(() => { const all = document.getElementById('stage').textContent + JSON.stringify(BRAND); return BRAND.name === 'Nookbox' ? null : ['Nookbox', 'nookbox', 'Spring launch', 'Poster.png', 'Mira', 'final_v7'].filter(w => all.includes(w)); });
+  if (left) say(!left.length, 'no sample content left' + (left.length ? ': ' + left.join(', ') + ' (see product.js and app.js)' : '')); else console.log('--   this is still the sample product. Put yours in product.js and app.js');
   const drawn = await p.evaluate(() => FILM.standins || []); if (drawn.length) console.log('--   drawn stand-ins used for: ' + drawn.join(', '));
   await p.done(); await q.done();
   if (bad.length) process.exitCode = 1;

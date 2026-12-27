@@ -19,6 +19,6 @@ If their request already points to one style, say which one and why in one sente
 
 Quick test: if a stranger understands the product from one screenshot, suggest Launch. If it needs a sentence of explanation, suggest Story. If they talk about looks, suggest Glass or 3D showreel. If they talk about people, suggest Brand film.
 
-All styles go up to 4K. Launch, Story and Glass make wide and vertical films. If the person needs vertical, offer only those three. If the person wants both a teaser and an explanation, make one first, and reuse its `product.js` values and `ui.js` screens for the other.
+All styles go up to 4K. Launch, Story and Glass make wide and vertical films. If the person needs vertical, offer only those three. If the person wants both a teaser and an explanation, make one first, then reuse its words, colours and logo for the other. Fill in the other skill's own `product.js` again: the files do not have the same shape. Launch and Story keep their screens in `ui.js`, the other three in `app.js`.
 
 If the chosen skill is not installed, tell them how to add it: https://github.com/chetanpujari5105/demo-video-skills
