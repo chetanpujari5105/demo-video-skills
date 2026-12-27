@@ -4,13 +4,13 @@ The five films that the [demo video skills](https://github.com/chetanpujari5105/
 
 [Sidekick](https://sidekickapp.in) puts your Android on your Mac. App screens in the films are illustrations, not recordings. Names, messages and codes are made up.
 
-| Film | Length | Sound |
+| Film (click to download) | Length | Sound |
 |---|---|---|
-| [Launch](launch.mp4) | 33 s | None in this copy |
-| [Story](story.mp4) | 60 s | Voice and music |
-| [Glass](glass.mp4) | 40 s | Music |
-| [3D showreel](showreel.mp4) | 20 s | Music and effects |
-| [Brand film](brand-film.mp4) | 40 s | Voice and music |
+| [Launch](https://github.com/chetanpujari5105/demo-video-skills/raw/films/launch.mp4) | 33 s | None in this copy |
+| [Story](https://github.com/chetanpujari5105/demo-video-skills/raw/films/story.mp4) | 60 s | Voice and music |
+| [Glass](https://github.com/chetanpujari5105/demo-video-skills/raw/films/glass.mp4) | 40 s | Music |
+| [3D showreel](https://github.com/chetanpujari5105/demo-video-skills/raw/films/showreel.mp4) | 20 s | Music and effects |
+| [Brand film](https://github.com/chetanpujari5105/demo-video-skills/raw/films/brand-film.mp4) | 40 s | Voice and music |
 
 ## Credits
 
