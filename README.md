@@ -70,7 +70,7 @@ node studio.cjs draft              a quick version
 node studio.cjs final              1080p, 60 fps, motion blur (--4k for 4K)
 ```
 
-Add `--format reel` for vertical.
+Add `--format reel` for vertical (Launch, Story and Glass).
 
 ## Good to know
 
@@ -87,6 +87,7 @@ The code is [MIT](LICENSE). Other parts keep their own terms:
 | Figtree font (`template/assets/Figtree.ttf`) | SIL Open Font License 1.1, text included |
 | GSAP, installed by `npm install` | [GSAP standard licence](https://gsap.com/standard-license), free of charge |
 | puppeteer-core and sharp, installed by `npm install` | Apache 2.0 |
+| three.js, Figtree and JetBrains Mono, installed by `npm install` in Glass, 3D showreel and Brand film | three.js is MIT, the fonts are SIL Open Font License 1.1 |
 | Example narration, made with [Kokoro](https://github.com/hexgrad/kokoro) | The voice model is Apache 2.0 |
 
 Made by [Chetan Pujari](https://github.com/chetanpujari5105).
