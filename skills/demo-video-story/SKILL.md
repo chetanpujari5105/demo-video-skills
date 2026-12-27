@@ -11,7 +11,7 @@ A voice tells the story and the words appear as they are spoken: a messy problem
 
 1. Copy this skill's `template/` folder to a new folder for the person's film, for example `my-product-film/`. Work only in the copy.
 2. In the copy run `npm install`. It needs Node 22.12 or newer, Google Chrome and ffmpeg. `node studio.cjs` says so if one is missing.
-3. The voice needs `uv` (https://docs.astral.sh/uv/). The free AI voice also needs two files, about 340 MB, downloaded once. Tell the person the size and ask before downloading. `uv run voice.py` prints the exact commands.
+3. The voice needs `uv` (https://docs.astral.sh/uv/). It also needs two files, about 340 MB, downloaded once: the free AI voice, which also finds when each word is spoken, so recordings of a person need them too. Tell the person the size and ask before downloading. `uv run voice.py` prints the exact commands.
 
 ## Ask first
 

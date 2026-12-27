@@ -32,7 +32,7 @@ If they have no product yet, say the film will show a made-up app, and label it 
 
 **Words.** Hook of 2-4 words naming the problem, then the answer in 2-3. One idea per screen. Three reasons, one word each.
 
-**Time is counted in beats.** `b(8)` is beat 8. Put arrivals on whole beats, and the biggest moments on beats 5 and 24. With the person's own track, set `BPM` and `START` (the second its first beat lands) at the top of `film.js`, and move the big moments to the track's own drops. If you do not know the tempo, ask for it.
+**Time is counted in beats.** `b(8)` is beat 8. Put arrivals on whole beats, and the biggest moments on beats 5 and 24. With the person's own track, set `BPM` and `START` (the second its first beat lands) at the top of `film.js`, and move the big moments to the track's own drops. If you do not know the tempo, ask for it. Tested from 85 to 140 BPM. For a faster track set `BPM` to half its tempo, so a 170 BPM track uses 85, and look at the `sheet`, since the film gets longer.
 
 ## Changing the film
 

@@ -3,6 +3,7 @@
 const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'),crypto=require('crypto'),{spawn,spawnSync}=require('child_process'),{once}=require('events');
 const root=__dirname,out=path.join(root,'out'),[cmd,...rest]=process.argv.slice(2),flag=(n,d)=>{const i=rest.indexOf('--'+n);if(i<0)return d;const v=rest[i+1];return v&&!v.startsWith('--')?v:true};
 const FORMAT=flag('format','wide'),SIZE={wide:[1920,1080],reel:[1080,1920]}[FORMAT];
+const EXAMPLE=['Yourapp','yourapp.com','Too many lists','Just tap once','Opens in a blink','Everyone sees the same list','Only you hold the key','Every task has a home','All sorted.','Your day, in order','Free to try  ·  Mac, Windows, web','Call the printer','Reply to Sam','Team check-in','Send the invoice','Plan the workshop','Pick up the parcel','Edited 3 weeks ago','Did you see my message?','Re: Re: Friday','Clash at 10:30','To do (old)','Overdue since Monday'];
 const HELP=`node studio.cjs check                     catch doubled motion, cut-off text, leftover placeholders
 node studio.cjs stills 0.5,2,4 [--scale 2]  look at single moments (out/sheet.jpg)
 node studio.cjs sheet [seconds between]     look at the whole film (out/sheet.jpg)
@@ -35,7 +36,7 @@ async function sheet(times,scale=1){
  await sharp({create:{width:c*(tw+6),height:Math.ceil(shots.length/c)*(th+30),channels:3,background:'#222'}}).composite(comp).jpeg({quality:88}).toFile(path.join(out,'sheet.jpg'));console.log('out/sheet.jpg  ('+shots.length+' moments)')}
 
 async function check(){
- const[b,p]=await open();let bad=0;const say=(ok,m,l=[])=>{if(!ok)bad++;console.log((ok?'ok    ':'FIX   ')+m);l.slice(0,12).forEach(x=>console.log('        '+x))};
+ const[b,p]=await open();let bad=0;const say=(ok,m,l=[])=>{if(!ok)bad++;console.log((ok?'ok    ':'FIX   ')+m);l.slice(0,24).forEach(x=>console.log('        '+x))};
  try{
  // two animations moving one property at once: which one wins depends on the order frames are drawn, so blur shows the object twice
  const ov=await p.evaluate(()=>{const M=new Map,R=[],skip=new Set(['duration','ease','stagger','delay','immediateRender','startAt','transformOrigin','parent','data','id','overwrite','runBackwards','onComplete','yoyo','repeat','repeatDelay','keyframes','lazy','isStart']),same={autoAlpha:['opacity'],scale:['scaleX','scaleY'],rotate:['rotation'],rotateX:['rotationX'],rotateY:['rotationY'],translateX:['x'],translateY:['y']},name=g=>g.nodeType?`"${(g.textContent||'').trim().slice(0,24)||(g.getAttribute('class')||g.tagName)}"`:(Object.entries(STATE).find(e=>e[1]===g)||['state'])[0];
@@ -49,8 +50,9 @@ async function check(){
  // text marked with class "say" must be fully on screen while it is readable
  const cut=await p.evaluate(()=>{const R=new Map,[w,h]=[innerWidth,innerHeight];for(let t=0;t<FILM.dur;t+=.2){draw(t);for(const e of document.querySelectorAll('.say')){let o=1,n=e;while(n&&n.id!=='stage'){const c=getComputedStyle(n);if(c.visibility==='hidden')o=0;o*=+c.opacity;n=n.parentElement}const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();if(o>.95&&r.width&&(r.left<w*.02||r.right>w*.98||r.top<h*.02||r.bottom>h*.98)){const k=e.textContent.trim();if(!R.has(k))R.set(k,`${t.toFixed(1)} s  "${k}" touches the edge`)}}}return[...R.values()]});
  say(!cut.length,'all headline text stays inside the frame',cut);
- const left=await p.evaluate(()=>[PRODUCT.name,PRODUCT.url].filter(v=>/yourapp|example\.com/i.test(v)));
- say(!left.length,'product.js holds a real product',left.map(v=>`still the placeholder: ${v}`));
+ // the example's name, claims and list must not end up in somebody's real film
+ const left=await p.evaluate(ex=>{const R=[],go=(v,k)=>typeof v==='string'?ex.some(e=>v.includes(e))&&R.push(`${k}: ${v}`):v&&typeof v==='object'&&Object.entries(v).forEach(([i,x])=>go(x,k?k+'.'+i:i));go(PRODUCT,'');return R},EXAMPLE);
+ say(!left.length,'product.js is about the real product (replace the example text, or delete what you do not use)',left);
  const kit=Object.keys(require('./sound.cjs').KIT),sil=(await p.evaluate(()=>CUES)).filter(c=>!kit.includes(c.k)).map(c=>`${c.t} s  "${c.k}"`);say(!sil.length,'every sound cue has a sound',sil);
  if(fs.existsSync(path.join(root,'script.txt'))){const a=fs.readFileSync(path.join(root,'script.txt'),'utf8').split('\n').map(l=>l.replace(/\[[\d.]+\]\s*$/,'').trim()).filter(Boolean),b=await p.evaluate(()=>(window.VOICE||[]).map(v=>v.text)),d=[...Array(Math.max(a.length,b.length)).keys()].filter(i=>a[i]!==b[i]).map(i=>`line ${i+1}: script "${a[i]??''}", voice "${b[i]??''}"`);say(!d.length,'the voice says what script.txt says (if not, run voice.py again)',d)}
  say(!p.problems.length,'no errors or missing files',[...new Set(p.problems)]);
