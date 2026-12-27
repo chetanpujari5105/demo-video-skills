@@ -1,0 +1,10 @@
+{
+  "face1":  { "want": "a person looking into the camera, calm, close up", "clip": "clips/face1.mp4", "start": 1, "seconds": 0.75, "from": [0.5, 0.45, 1], "to": [0.5, 0.45, 0.96] },
+  "face2":  { "want": "a second person, different light", "clip": "clips/face2.mp4", "start": 1, "seconds": 0.75, "from": [0.5, 0.45, 1], "to": [0.5, 0.45, 0.96] },
+  "face3":  { "want": "a third person, outdoors", "clip": "clips/face3.mp4", "start": 1, "seconds": 0.75, "from": [0.5, 0.45, 1], "to": [0.5, 0.45, 0.96] },
+  "face4":  { "want": "a fourth person, starting to smile", "clip": "clips/face4.mp4", "start": 1, "seconds": 0.75, "from": [0.5, 0.45, 1], "to": [0.5, 0.45, 0.96] },
+  "stuck1": { "want": "someone tired at a laptop, evening", "clip": "clips/stuck1.mp4", "start": 2, "seconds": 1.5, "from": [0.5, 0.5, 1], "to": [0.5, 0.5, 0.93] },
+  "stuck2": { "want": "someone staring at a phone, annoyed", "clip": "clips/stuck2.mp4", "start": 2, "seconds": 1.5, "from": [0.5, 0.5, 0.95], "to": [0.5, 0.5, 1] },
+  "work":   { "want": "over the shoulder, a laptop with a plain GREEN screen", "clip": "clips/work.mp4", "start": 1, "seconds": 2, "from": [0.5, 0.5, 1], "to": [0.5, 0.5, 0.9], "screen": "work" },
+  "phone":  { "want": "a hand holding a phone with a plain GREEN screen", "clip": "clips/phone.mp4", "start": 1, "seconds": 1.5, "from": [0.5, 0.5, 1], "to": [0.5, 0.5, 0.92], "screen": "phone" }
+}

@@ -24,15 +24,15 @@ Not sure? Just say "make me a demo video". The `demo-video` skill asks which kin
 
 ### Glass
 
-![Glass film: a glowing glass question mark, the logo lighting up, a message being answered, the product on desktop and phone, and an end card](previews/glass.webp)
+![Glass film: a glowing glass question mark, the logo lighting up, a message being answered, the product on desktop and phone, and an end card](previews/glass.gif)
 
 ### 3D showreel
 
-![3D showreel: a floating desk of sticky notes, a folder that throws out the product name in 3D letters, app screens, drag and drop, and an end card](previews/showreel.webp)
+![3D showreel: a floating desk of sticky notes, a folder that throws out the product name in 3D letters, app screens, drag and drop, and an end card](previews/showreel.gif)
 
 ### Brand film
 
-![Brand film: faces, the problem, a wall of files, the logo, the product on a laptop and phone, one big line, and an end card](previews/brand-film.webp)
+![Brand film: faces, the problem, a wall of files, the logo, the product on a laptop and phone, one big line, and an end card](previews/brand-film.gif)
 
 The faces above are drawn stand-ins. Add your own clips and the skill grades them and puts your app into any green screen.
 
