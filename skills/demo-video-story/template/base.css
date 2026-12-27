@@ -1,0 +1,24 @@
+@font-face{font-family:Figtree;src:url(assets/Figtree.ttf);font-weight:300 900}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow:hidden}
+#stage{position:relative;overflow:hidden;font-family:Figtree,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;background:var(--paper);
+ --brand2:color-mix(in oklab,var(--brand),#000 32%);--soft:color-mix(in oklab,var(--brand),#fff 88%);--mid:color-mix(in oklab,var(--brand),#fff 45%);--mut:color-mix(in oklab,var(--ink),#fff 42%);--rule:color-mix(in oklab,var(--brand),#fff 82%)}
+.abs,.sc,canvas{position:absolute}.sc{inset:0;visibility:hidden}.d3{transform-style:preserve-3d}.p3{position:absolute;inset:0}
+.row{display:flex;align-items:center}.ico{display:inline-block;width:1em;height:1em;flex:none}.ico svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ln{position:absolute;left:0;white-space:pre;font-weight:750;letter-spacing:-.04em;line-height:1.2}
+.ln b{position:absolute;top:0;font-weight:inherit;display:inline-block;padding:0 .08em .12em;margin-left:-.08em}
+.g1,.g2{background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+.g1{background:linear-gradient(95deg,var(--brand2),var(--brand) 40%,var(--mid))}.g2{background:linear-gradient(95deg,var(--ink) 10%,var(--brand2) 60%,var(--brand))}
+.win{position:absolute;background:#fff;border-radius:26px;overflow:hidden;color:var(--ink);box-shadow:0 0 0 2px color-mix(in oklab,var(--brand),transparent 55%),0 50px 110px color-mix(in oklab,var(--brand2),transparent 72%)}
+.tl{display:flex;gap:9px}.tl i{width:14px;height:14px;border-radius:50%;background:#ff5f57}.tl i:nth-child(2){background:#febc2e}.tl i:nth-child(3){background:#28c840}
+.side{position:absolute;left:0;top:0;bottom:0;width:216px;background:var(--soft);border-right:1px solid var(--rule);padding:22px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:780;font-size:21px;letter-spacing:-.025em;margin:20px 4px 18px;white-space:nowrap}.brand img{width:34px;height:34px;object-fit:contain}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:var(--mut);font-weight:600;font-size:16px;margin-bottom:3px}.nav.on{background:color-mix(in oklab,var(--brand),#fff 76%);color:var(--brand2);font-weight:740}
+.item{position:absolute;height:88px;border-radius:20px;background:#fff;box-shadow:0 0 0 1.5px var(--rule),0 8px 22px color-mix(in oklab,var(--brand),transparent 93%);display:flex;align-items:center;padding:0 24px;gap:18px;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.item small{display:block;font-weight:560;font-size:15px;color:var(--mut);letter-spacing:0;margin-top:2px}.item .bx{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:var(--soft);color:var(--brand)}
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:8px 15px;font-size:15px;font-weight:760;background:var(--accent);color:var(--on-accent);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:99px;background:var(--brand);color:var(--on-brand);font-weight:740;font-size:19px;letter-spacing:-.015em;white-space:nowrap;padding:15px 26px}
+.card{position:absolute;width:480px;height:300px;border-radius:34px;background:#fff;color:var(--ink);box-shadow:0 0 0 2.5px color-mix(in oklab,var(--brand),transparent 50%),0 40px 90px color-mix(in oklab,var(--brand2),transparent 76%);padding:32px;overflow:hidden}
+.card .bx{width:78px;height:78px;border-radius:24px;display:grid;place-items:center;font-size:40px;background:var(--brand);color:var(--on-brand)}.card h4{font-size:37px;font-weight:790;letter-spacing:-.04em;margin-top:44px;line-height:1.08}.card p{font-size:21px;font-weight:560;color:var(--mut);margin-top:8px}
+.card.k{background:var(--ink);color:#fff}.card.k p{color:#ffffffa6}.card.k .bx{background:var(--accent);color:var(--on-accent)}
+.cur{position:absolute;left:0;top:0;width:92px;height:92px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+.lt{color:#fff}.gw{background:linear-gradient(100deg,#fff 40%,color-mix(in oklab,var(--accent),#fff 50%) 90%);background-clip:text;-webkit-background-clip:text;color:transparent!important}

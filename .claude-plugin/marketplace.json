@@ -1,0 +1,8 @@
+{
+  "name": "demo-video-skills",
+  "description": "Skills that make product demo videos",
+  "owner": { "name": "Chetan Pujari" },
+  "plugins": [
+    { "name": "demo-video-skills", "source": "./", "description": "Make product demo videos by asking for them: music-led launch films and narrated story films, wide or vertical, up to 4K", "version": "1.0.0", "license": "MIT" }
+  ]
+}
