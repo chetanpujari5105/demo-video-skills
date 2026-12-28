@@ -3,6 +3,6 @@
   "description": "Skills that make product demo videos",
   "owner": { "name": "Chetan Pujari" },
   "plugins": [
-    { "name": "demo-video-skills", "source": "./", "description": "Make product demo videos by asking for them: launch films, narrated stories, glowing glass demos, 3D showreels and brand films, up to 4K", "version": "1.0.0", "license": "MIT" }
+    { "name": "demo-video-skills", "source": "./", "description": "Make product demo videos by asking for them: 21 styles with or without a voice, from launch films and narrated stories to 3D sets and typographic films, up to 4K", "version": "1.1.0", "license": "MIT" }
   ]
 }

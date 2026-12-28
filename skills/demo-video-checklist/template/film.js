@@ -1,0 +1,27 @@
+// Checklist film: a day is three full-width bands of colour, one per chore. Each opens, the product does the job inside, and it folds up with a tick. No voice.
+// Every time is written in beats, so changing BPM re-times the whole film. b(8) is the moment of beat 8.
+const BPM=120,b=n=>n*60/BPM,CW=1120,J=i=>b(8+i*5),DN=i=>J(i)+b(3),IN_=i=>b(2.6+i*1.5),FN=J(3)+b(1.2),E0=b(29);
+// how far band i is open, 0 to 1, and where every band sits right now
+const open_=(i,t)=>XIO(nm(t,J(i)-.12,J(i)+.4))-XIO(nm(t,J(i+1)-.12,J(i+1)+.4)),bands=t=>{const w=[0,1,2].map(i=>1+6.4*open_(i,t)),s=w[0]+w[1]+w[2];let y=0;return w.map(v=>{const h=v/s*H,r=[y,h];y+=h;return r})};
+const body=[(t,a,d,j)=>{const ty=typed(j.reply,t,a+b(.9),d-.18),sent=go(t,d,.3);box(-CW/2,-230,CW,460,48,'#ffffff',{sh:90});dot(-CW/2+100,-130,46,j.color);tx(j.from[0],-CW/2+100,-113,48,{a:.5,w:800,c:on(j.color)});tx(j.from,-CW/2+172,-114,44,{w:760});tx(j.text,-CW/2+56,0,fit(j.text,62,CW-110),{w:760});box(-CW/2+48,66,CW-96,112,56,mix('#eef0f8',j.color,.16*sent));tx(ty,-CW/2+92,136,42,{w:600,say:0});if(t<d&&Math.floor(t*4)%2===0||t<d&&ty.length&&ty.length<j.reply.length)rc(-CW/2+98+wid(ty,42,600),98,4,48,j.color);const k=1-.16*pressAt(t,d);put(CW/2-104,122,k,()=>{dot(0,0,44,mix(K.ink,j.color,sent));icon(sent>.5?'check':'up',0,0,44,'#fff',2.6)})},
+ (t,a,d,j)=>{const ty=typed(j.query,t,a+b(.6),a+b(1.5));box(-CW/2,-250,CW,500,48,'#ffffff',{sh:90});box(-CW/2+40,-212,CW-80,104,52,'#eef0f8');icon('search',-CW/2+98,-160,44,j.color,2.6);tx(ty,-CW/2+142,-145,42,{w:640,say:0});j.hits.slice(0,3).forEach((h,i)=>{const u=go(t,a+b(1.5)+i*.07,.35);if(u<=0)return;const me=i===j.pick,k=me?go(t,d-.05,.3):0,y=-84+i*108+(1-u)*30;box(-CW/2+40,y,CW-80,94,26,mix('#f6f7fc',j.color,me?.9*k:0));C.globalAlpha=u*(me?1:1-.45*go(t,d,.3));icon('note',-CW/2+96,y+47,40,me&&k>.5?on(j.color):j.color,2.2);tx(h,-CW/2+142,y+61,40,{w:680,c:me&&k>.5?on(j.color):K.ink,say:0});C.globalAlpha=1;if(me&&k>0)put(CW/2-92,y+47,BO(k),()=>icon('check',0,0,48,on(j.color),3.2))})},
+ (t,a,d,j)=>{const cw=(CW-80)/5,m=IO(nm(t,a+b(1.7),d)),lift=Math.sin(Math.PI*nm(t,a+b(1.5),d+.1));box(-CW/2,-250,CW,500,48,'#ffffff',{sh:90});j.days.forEach((s,i)=>{const x=-CW/2+40+i*cw;tx(s,x+cw/2,-176,34,{a:.5,w:700,c:i===j.to&&t>d?j.color:mix(K.ink,'#ffffff',.4)});box(x+8,-146,cw-16,360,24,i===j.to?mix('#f3f4fa',j.color,.28*m):'#f3f4fa')});const x=lerp(-CW/2+40+cw/2,-CW/2+40+(j.to+.5)*cw,m),y=lerp(-60,90,m)-46*lift,w=cw+44;put(x,y,1+.08*lift,()=>{box(-w/2,-58,w,116,26,j.color,{sh:20+60*lift,shc:al(j.color,.5)});const f=fit(j.event,31,w-70);tx(j.event,-w/2+30,-2,f,{w:740,c:on(j.color)});tx(t>d?'11:00':'9:00',-w/2+30,34,24,{w:600,c:al(on(j.color),.8)})},.05*lift);hand(x+w*.30,y+34,lift>.05?1:0,1.1)}];
+
+// ===== 1 · The day, then three bands slide in over it (beats 0-8)
+scn(0,b(7.6),t=>{bg(K.paper);glow(300,0,1300,'#ffffff',.9);flow(t,beat(P.title,.12,.14),X,Y+60,fit(P.title,210,1650,880),{w:880,max:2000})});
+P.title.split(' ').forEach((_,i)=>cue(.16+i*.14,'word',{i}));P.chores.slice(0,3).forEach((_,i)=>{cue(IN_(i)+.1,'whoosh',{i,db:-3,pan:i%2?-.4:.4});cue(IN_(i)+.4,'drop',{i,db:-3})});
+// ===== 2 · One band after the other opens, and what is inside gets done (beats 8-23)
+scn(b(2.4),E0+.1,(t,q)=>{const B=bands(t),gone=FN<=q;if(gone){bg(K.paper);glow(960,500,1200,'#ffffff',.9);const u=BO(nm(t,FN+.25,FN+.65)),z=1-.12*IN(nm(t,E0-.2,E0));put(X,Y-150,u*z,()=>{dot(0,0,150,K.brand);C.save();C.beginPath();C.rect(-150,-150,300*go(t,FN+.4,.35),300);C.clip();icon('check',0,0,190,on(K.brand),3.2);C.restore()});flow(t,beat(P.finish,FN+.45,.14),X,Y+220,fit(P.finish,200,1500,880),{w:880,out:E0-.2})}
+ P.chores.slice(0,3).forEach((c,i)=>{const j=P.jobs[i],o=open_(i,t),side=i%2?-1:1,x=side*W*(1-EX(nm(t,IN_(i),IN_(i)+.55)))-side*(W+60)*IN(nm(t,FN-.05+i*.07,FN+.35+i*.07)),[y,h]=B[i];if(Math.abs(x)>=W)return;const d=DN(i),a=J(i),k=go(t,d,.35),fg=on(j.color),dn=q>=d;
+  C.save();mark('band'+i,X+x,y);C.beginPath();C.rect(x,y,W,h+1);C.clip(); // the band is a wipe: its words stay where they are
+  rc(0,y,W,h+1,j.color);glow(300,y-80,1000,'#ffffff',.30*o);const f=lerp(Math.min(120,h*.40),66,o),ly=lerp(y+h/2,y+92,o)+f*.35,lw=wid(c[0],f,860);tx(c[0],110,ly,f,{w:860,c:fg,say:h>90?undefined:0});if(k>0)rc(110,ly-f*.36,lw*k,f*.10,fg);
+  tx(c[1],W-250,ly-f*.02,f*.42,{a:1,w:650,c:al(fg,.75*nm(h,190,300)*(1-k)),say:0});if(o>.3)tx(dn?j.done:j.doing,W-210,ly-6,44,{a:1,w:720,c:fg,o:nm(o,.6,1)});
+  const ms=Math.min(92,h*.62),mp=dn?BO(nm(t,d,d+.35)):BO(nm(t,a-.05,a+.35));put(W-140,ly-f*.35,mp,()=>{box(-ms/2,-ms/2,ms,ms,ms*.3,dn?K.accent:'#ffffff');dn?icon('check',0,0,ms*.68,on(K.accent),3.2):lg(0,0,ms*.72)});
+  if(o>.02)put(X,y+h/2+66,lerp(.80,1.06,o),()=>body[i](t,a,d,j),.010*Math.sin(t*1.4),nm(o,.35,.9));C.restore()})});
+P.jobs.slice(0,3).forEach((j,i)=>{const a=J(i),d=DN(i);cue(a+.1,'whoosh',{i,db:-1});cue(a+.3,'pop',{i:i*2});cue(d,i===2?'drop':'click');cue(d+.12,'ding',{i:i*3})});
+keys(P.jobs[0].reply,J(0)+b(.9),J(0)+b(3)-.18);keys(P.jobs[1].query,J(1)+b(.6),J(1)+b(1.5));cue(J(2)+b(1.7),'swipe');
+// ===== 3 · All three fly off, one big tick is left
+[0,1,2].forEach(i=>cue(FN+.2+i*.07,'swipe',{i,db:-5}));cue(FN+.5,'done');
+// ===== 4 · End card
+endCard(E0,E0+b(7),{bg:t=>{bg(K.brand);glow(200,-60,1300,mix(K.brand,'#ffffff',.55),.75);glow(1900,1250,1200,mix(K.brand,'#000000',.45),.6)},c:on(K.brand)});
+film(E0+b(7),{music:{bpm:BPM,offset:0,drop:b(8),stop:b(27),hit:E0}});

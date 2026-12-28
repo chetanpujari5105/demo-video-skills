@@ -1,0 +1,39 @@
+// Specimen film: the old way is shown like an object in a museum, labelled, scanned, taken away. Then one new object stands on the same stand.
+// Line 1 of script.txt: the first exhibit. 2: three more, one per short sentence. 3: a light scans them. 4: they go, one per sentence. 5: the product. 6: end card.
+lines(6);
+const BR=K.brand,AC=K.accent,INK=K.ink,PA=K.paper,KR={n:'Krona',w:400,ls:-.03},S=[0,...[2,3,4,5,6].map(l=>at(l)-.14)],DIM=mix(INK,PA,.45);
+const ends=l=>VOICE[l-1].words.map((w,i)=>/[.!?]$/.test(w[0])?i+1:0).filter(Boolean),SEN=l=>{let a=1;return ends(l).map(b=>{const r=[a,b];a=b+1;return r})};if(SEN(2).length<3||SEN(4).length<3)throw Error('lines 2 and 4 of script.txt need three short sentences each, one per exhibit');
+const wall=t=>{bg(PA);glow(X,330,1250,'#ffffff',.85);C.save();C.globalAlpha=.5;for(let i=0;i<=16;i++)rc(i*120,0,1,H,mix(PA,INK,.08));C.restore()};
+const frame=(t,a,no,name)=>{const u=go(t,a,.5);C.save();C.globalAlpha=u;tx(P.name.toUpperCase()+' COLLECTION',90,96,22,{...KR,c:INK});tx(no,W-90,96,22,{...KR,a:1,c:INK});rc(90,122,(W-180)*u,2,INK);C.restore()};
+const label=(t,a,p,x,y,s,side=1)=>{const u=EO(nm(t,a,a+.45));if(u<=0)return;dot(p[0],p[1],7*u,AC);C.save();C.strokeStyle=INK;C.lineWidth=2;C.beginPath();C.moveTo(...p);const mx=lerp(p[0],x,.55);C.lineTo(lerp(p[0],mx,Math.min(1,u*2)),lerp(p[1],y,Math.min(1,u*2)));if(u>.5)C.lineTo(lerp(mx,x,u*2-1),y);C.stroke();C.restore();mark('lab'+s[0],x,y);const al_=side>0?0:1,xx=x+side*18;tx(s[0].toUpperCase(),xx,y-6,20,{...KR,a:al_,c:DIM,o:go(t,a+.2,.3)});tx(s[1],xx,y+34,34,{a:al_,w:650,c:INK,o:go(t,a+.25,.3)})};
+// ===== the gallery: one stand, and everything that will stand on it
+const R=room({env:.5,key:2.1,at:[-3,10,6],soft:1.5,span:8});wedge(R,.26);const st0=mat(mix(PA,INK,.10),{rough:.7}),slab=(w,x)=>{const m=rbox(w,.9,2.1,.05,st0);m.position.set(x,.45,0);return R.add(m)},stand=slab(3.2,0),wide=slab(10.6,0);
+const board=group(plate(2.0,2.8,.09,.10,mat('#b98b5a',{rough:.7})),rbox(1.78,2.45,.03,.015,mat('#fffdf6',{rough:.9})),rbox(.8,.22,.16,.06,mat('#9da0aa',{metal:.9,rough:.3})),face(1.7,2.3,(w,h)=>{P.list.slice(0,7).forEach((s,i)=>{const y=h*(.13+i*.128),d=i<2;box(w*.06,y-h*.045,h*.06,h*.06,8,'#ffffff',{line:INK,lw:4});if(d)icon('check',w*.06+h*.03,y-h*.015,h*.07,AC,3.4);tx(s,w*.2,y+h*.012,fit(s,h*.062,w*.74,650),{w:650,c:d?DIM:INK,say:0});if(d)ln(w*.2,y-h*.008,w*.2+wid(s,fit(s,h*.062,w*.74,650),650),y-h*.008,INK,4)})},{px:320,rough:.95}));
+board.children[1].position.z=.055;board.children[2].position.set(0,1.32,.08);board.children[3].position.z=.0725;R.add(board);
+const AI=['mail','chat','cal','note','list','bell','star','folder','users','clock','bolt','lock'],AC_=['#ff6b4a','#3aa0ff','#ffc531','#35c48b','#9b7bff','#ff5f9e'],apps=group(...AI.map((n,i)=>{const b=plate(.54,.54,.2,.14,mat(AC_[i%6],{rough:.35,coat:.6})),f=face(.4,.4,(w,h)=>icon(n,w/2,h/2,w*.9,'#ffffff',2.4),{px:300});f.position.z=.102;const g=group(b,f);g.position.set((i%3-1)*.66,.32+Math.floor(i/3)*.62,(hash(i)-.5)*.16);g.rotation.z=(hash(i,2)-.5)*.16;return g}));
+const tabs=group(...Array.from({length:40},(_,i)=>{const m=rbox(1.55,1.12,.028,.012,mat(mix(i%7===3?AC:'#f1f0fa','#b9b7cc',hash(i)*.5),{rough:.5}));m.position.set((hash(i,1)-.5)*.10,.58,(i-19.5)*.043);m.rotation.x=-.12;const h=rbox(.36,.13,.028,.012,m.material);h.position.set(-.55+((i*7)%10)*.12,.60,0);m.add(h);return m}));tabs.rotation.y=.55;
+const human=group(pawn('#6b6880'));human.children[0].scale.setScalar(1.42);const EX3=[apps,tabs,human],XS=[-3.4,0,3.4];EX3.forEach(g=>R.add(g));
+// see-through copies for the scan: the light travels, in front of it the thing is solid, behind it only its lines are left
+const planeA=new T.Plane(new T.Vector3(1,0,0),0),planeB=new T.Plane(new T.Vector3(-1,0,0),0),wire=new T.LineBasicMaterial({color:BR,transparent:true,opacity:.75,clippingPlanes:[planeB]});EX3.forEach(g=>{const add=[];g.traverse(m=>{if(!m.isMesh||m.userData.t)return;m.material=m.material.clone();m.material.clippingPlanes=[planeA];const l=outline(m,wire);l.visible=false;add.push([m,l])});add.forEach(([m,l])=>m.add(l));g.userData.l=add.map(q=>q[1]);g.traverse(m=>{if(m.userData.t){m.material=m.material.clone();m.material.clippingPlanes=[planeA]}})});
+const sheetL=rbox(.03,4.4,2.6,.01,mat(AC,{emit:AC,glow:1.4,a:.35}));sheetL.castShadow=false;R.add(sheetL);
+const cube=tileLogo(2.5);R.add(cube);
+const show=(...v)=>[stand,wide,board,...EX3,sheetL,cube].forEach(m=>m.visible=v.includes(m));
+// ===== 1 · The first exhibit
+const s1=SEN(1);scn(0,S[1],t=>{wall(t);frame(t,.05,'No. 1');show(stand,board);planeA.constant=99;const u=EX(nm(t,.05,1.1));pose(board,0,2.42+(1-u)*3,0,-.10,lerp(-1.5,-.34,u)+.12*(t-.5)*.5,0);look(R,[0,3.0,lerp(11.4,10.6,SI(nm(t,0,S[1])))],[0,2.35,0],32);
+ const w=VOICE[0].words,[a,b]=s1[0];flow(t,w.slice(a-1,b).map(q=>[q[0].toUpperCase(),q[1]]),90,300,74,{...KR,a:0,max:560,c:INK,lh:1.2,gap:.45,va:0});if(s1[1])flow(t,w.slice(s1[1][0]-1,s1[1][1]).map(q=>[q[0],q[1]]),90,560,84,{a:0,w:800,max:560,c:BR,va:0});shoot(R);
+ const L0=at(1,s1[1]?s1[1][0]:1)+.1;[[.75,3.35,.1,1430,330],[.80,2.35,.1,1430,560],[.6,1.45,.1,1430,790]].forEach((q,i)=>P.marks[i]&&label(t,L0+i*.28,spot(R,...q.slice(0,3)),q[3],q[4],P.marks[i]))});
+cue(.35,'whoosh',{db:-2});cue(.95,'drop',{db:-3});P.marks.forEach((_,i)=>cue(at(1,s1[1]?s1[1][0]:1)+.2+i*.28,'tick',{i:i*2}));
+// ===== 2 to 4 · Three exhibits arrive, are scanned, and leave
+const S2=SEN(2),S4=SEN(4),IN2=S2.map(q=>at(2,q[0])-.14),OUT4=S4.map(q=>at(4,q[1])+.12),SC0=S[2]+.05,SC1=S[3]-.12;
+scn(S[1],S[4],t=>{wall(t);frame(t,S[1]-1,'Nos. 2 to 4');const sc=SI(nm(t,SC0,SC1)),x=lerp(-5.4,5.4,sc),on_=t>=SC0&&t<SC1+.05,after=t>=SC1;show(wide,...EX3,...(on_?[sheetL]:[]));sheetL.position.set(x,3.0,0);planeA.constant=after?-99:t<SC0?99:-x;planeB.constant=after?99:t<SC0?-99:x;
+ EX3.forEach((g,i)=>{const u=BO(nm(t,IN2[i],IN2[i]+.5)),o=IN(nm(t,OUT4[i],OUT4[i]+.35)),k=[.95,1.15,1][i];pose(g,XS[i],.9+(1-u)*4-o*5,0,0,(i===1?.55:0)+(1-u)*1.2+.06*Math.sin(t*.8+i),i===2?.05*Math.sin(t*1.7):0,t<IN2[i]||o>=1?0:k*(1-.4*o));g.userData.l.forEach(l=>l.visible=t>=SC0)});
+ look(R,[lerp(-.5,.5,nm(t,S[1],S[4])),3.5,14.2],[0,2.75,0],32);const q=TQ(t);shoot(R);
+ if(q<S[2])S2.forEach((r,i)=>{const nx=S2[i+1]?at(2,S2[i+1][0])-.32:S[2]-.2;said(t,2,X,270,108,{from:r[0],to:r[1],w:800,c:INK,out:nx,d:.25})});else if(q<S[3])said(t,3,X,270,108,{w:800,c:INK,out:S[3]-.2});else S4.forEach((r,i)=>{const f=108,sp=wid('  ',f,800),ws=S4.map(z=>VOICE[3].words.slice(z[0]-1,z[1]).map(v=>v[0]).join(' ')),tw=ws.reduce((s,v)=>s+wid(v,f,800),0)+2*46;let xx=X-tw/2;for(let k=0;k<i;k++)xx+=wid(ws[k],f,800)+46;said(t,4,xx,270,f,{from:r[0],to:r[1],a:0,w:800,c:INK,out:S[4]-.18,max:3000})});
+ if(q<S[3])P.counts.forEach((c,i)=>{const u=go(t,IN2[i]+.1,.4),p=spot(R,XS[i],.45,1.06),f=40,w=wid(c[0],f,400,'Krona',-.03)+16+wid(c[1],f,650);tx(c[0],p[0]-w/2,p[1]+15,f,{...KR,c:INK,o:u});tx(c[1],p[0]+w/2,p[1]+15,f,{a:1,w:650,c:DIM,o:u})})});
+IN2.forEach((a,i)=>cue(a+.3,'drop',{i,pan:(i-1)*.5}));cue(SC0+.1,'bloom');for(let i=0;i<9;i++)cue(SC0+.15+i*(SC1-SC0)/9,'tick',{i,db:-3,pan:(i-4)/6});OUT4.forEach((a,i)=>cue(a+.15,'whoosh',{i,db:-2,pan:(i-1)*.5}));
+// ===== 5 · One object on the stand
+scn(S[4],S[5],t=>{const u=go(t,S[4]-.05,.3);wall(t);C.save();C.globalAlpha=u;bg(BR);glow(X,420,1100,'#ffffff',.38);C.restore();show(stand,cube);const a=at(5)-.1,v=BO(nm(t,a,a+.55));tx(P.name,X,Y+150,fit(P.name,520,1850,900),{a:.5,w:900,c:al('#ffffff',.13),say:0});pose(cube,0,2.28+(1-v)*3.5+.05*Math.sin(t*2),0,.08,lerp(-3.6,-.42,EX(nm(t,a,a+1.3)))+.16*(t-a),0);look(R,[0,3.1,lerp(11.6,10.4,SI(nm(t,S[4],S[5])))],[0,2.2,0],32);shoot(R);said(t,5,X,240,150,{w:850,c:'#ffffff',out:S[5]-.18})});
+cue(at(5),'slam',{db:-3});cue(at(5)+.5,'ding');
+// ===== 6 · End card
+const E0=S[5],END=end(6)+1.8;endCard(E0,END,{bg:t=>{bg(BR);glow(X,420,1100,'#ffffff',.30)},c:'#ffffff',pill:'#ffffff',pillc:INK,tag:at(6,2)-E0});
+film(END,{music:score(90,at(5),S[5],E0)});

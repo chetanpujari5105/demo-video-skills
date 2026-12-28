@@ -1,0 +1,7 @@
+You have a hundred things in your head. [0.5]
+Put them here. [0.6]
+Yourapp sorts them. [0.6]
+Tasks. Notes. Dates. [0.5]
+No folders. No setup. [0.4]
+Just a clear day. [0.6]
+Yourapp.

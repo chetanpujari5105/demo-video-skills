@@ -1,4 +1,5 @@
-// Builds out/sound.wav: every effect's loudest point sits on its picture cue, music ducks under voice, result is -14 LUFS.
+// Builds out/sound.wav: every effect's loudest point sits on its picture cue, result is -14 LUFS.
+// With a voice, music and effects stay about 19 dB under it while it speaks, so every word is easy to follow.
 // All built-in sounds are made here from maths, so there is nothing to license. To use your own: sfx/<kind>.wav (or mp3) replaces one effect, music/<any file> replaces the built-in beat.
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),R=48000;
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
@@ -31,15 +32,17 @@ const load=(f,ch=1)=>{const b=ff(['-v','error','-i',f,'-ac',String(ch),'-ar',Str
 const own=(dir,re)=>fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>re.test(f)&&/\.(wav|mp3|m4a|aac|flac|ogg|aif|aiff)$/i.test(f)).sort().map(f=>path.join(dir,f))[0]:0;
 const meter=f=>{const e=String(ff(['-i',f,'-af','ebur128=peak=true','-f','null','-']).stderr),g=re=>+[...e.matchAll(re)].pop()[1];return[g(/I:\s+(-?[\d.]+) LUFS/g),g(/Peak:\s+(-?[\d.]+|-inf)/g)]};
 const rms=(x,a,b)=>{let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/Math.max(1,b-a))};
-// The built-in beat. {bpm, offset, drop, stop, hit}: quiet until drop, full until stop, then one last chord on hit
-function beat(N,{bpm=120,offset=0,drop=0,stop=1e9,hit=1e9}){const l=new Float64Array(N),r=new Float64Array(N),B=60/bpm,D=N/R,CH=[[57,60,64,67],[53,57,60,64],[48,55,60,64],[55,59,62,67]],hz=n=>440*up(n-69);
+// The built-in beat. {bpm, offset, drop, stop, hit}: quiet until drop, full until stop, then one last chord on hit. key moves it up or down in semitones, soft leaves the drums out
+function beat(N,{bpm=120,offset=0,drop=0,stop=1e9,hit=1e9,key=0,soft=false}){const l=new Float64Array(N),r=new Float64Array(N),B=60/bpm,D=N/R,CH=[[57,60,64,67],[53,57,60,64],[48,55,60,64],[55,59,62,67]],hz=n=>440*up(n-69+key);
  const put=(t,x,g,p=0)=>{const s=Math.round(t*R);for(let i=0;i<x.length&&s+i<N;i++)if(s+i>=0){l[s+i]+=x[i]*g*Math.min(1,1-p);r[s+i]+=x[i]*g*Math.min(1,1+p)}};
  const kick=sweep(.32,150,46,.03,.12),hat=air(.05,7000,8800,u=>(1-u)**3),clap=air(.16,1500,1200,u=>(1-u)**4),pluck=n=>modes(.7,[[hz(n),1,.16],[hz(n)*2,.35,.08],[hz(n)*3,.12,.04]]),bass=n=>{const f=hz(n);return make(B*.9,t=>(Math.sin(6.28*f*t)+.25*Math.sin(12.57*f*t))*Math.min(1,t/.005)*Math.exp(-t/.28))};
  for(let k=0,t=offset;t<Math.min(D,hit)-.01;k++,t=offset+k*B){const c=CH[(k>>2)%4],on=t>=drop-.01&&t<stop-.01;
   [0,.5].forEach((h,j)=>put(t+h*B,pluck(c[(k*2+j)%4]+12),on?.16:.13,((k+j)%3-1)*.35));
-  if(on){put(t,kick,.62);put(t+B/2,hat,.10,.2);put(t,bass(c[0]-24),.34);if(k%2)put(t,clap,.20)}else if(t<drop&&k%2===0)put(t,bass(c[0]-24),.22)}
- if(hit<D){[45,57,60,64,69,72].forEach((n,i)=>put(hit+i*.012,make(3,t=>(Math.sin(6.28*hz(n)*t)+.3*Math.sin(12.57*hz(n)*t))*Math.min(1,t/.004)*Math.exp(-t/1.1)),.16,(i%3-1)*.3));put(hit,kick,.7)}
+  if(on){if(!soft){put(t,kick,.62);put(t+B/2,hat,.10,.2);if(k%2)put(t,clap,.20)}put(t,bass(c[0]-24),.34)}else if(t<drop&&k%2===0)put(t,bass(c[0]-24),.22)}
+ if(hit<D){[45,57,60,64,69,72].forEach((n,i)=>put(hit+i*.012,make(3,t=>(Math.sin(6.28*hz(n)*t)+.3*Math.sin(12.57*hz(n)*t))*Math.min(1,t/.004)*Math.exp(-t/1.1)),.16,(i%3-1)*.3));if(!soft)put(hit,kick,.7)}
  return[l,r]}
+// the part of a sound that carries speech, 300 to 4000 Hz, to compare a voice with everything else
+const speech=x=>{let y=x;for(const[f,hp]of[[300,1],[4000,0],[300,1],[4000,0]]){const w=2*Math.PI*f/R,c=Math.cos(w),a=Math.sin(w)/1.414,n=1+a,b1=hp?-(1+c):1-c,b0=Math.abs(b1)/2,z=new Float64Array(y.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<y.length;i++){const v=(b0*y[i]+b1*x1+b0*x2+2*c*y1-(1-a)*y2)/n;x2=x1;x1=y[i];y2=y1;y1=v;z[i]=v}y=z}return y};
 function build(root,out,{dur,cues,music,lines}){const N=Math.round(dur*R),fl=new Float64Array(N),fr=new Float64Array(N),cache={};
  cues.forEach((c,n)=>{const k=KIT[c.k];if(!k)throw Error(`there is no sound called "${c.k}". Use one of: ${Object.keys(KIT).join(', ')}`);const id=c.k+(c.i||0),mine=own(path.join(root,'sfx'),new RegExp(`^${c.k}\\.`,'i'));
   const x=cache[id]??=mine?Float64Array.from(load(mine)):k[1](c.i||0);
@@ -47,12 +50,16 @@ function build(root,out,{dur,cues,music,lines}){const N=Math.round(dur*R),fl=new
   for(let i=Math.max(0,-s);i<x.length&&s+i<N;i++){const v=.5*Math.tanh(x[i]*g/.5);fl[s+i]+=v*Math.min(1,1-p);fr[s+i]+=v*Math.min(1,1+p);const q=s+i+1100;if(q<N){fl[q]+=v*.10;fr[q]+=v*.07}}}); // short reflection so effects do not sound dry
  const vo=new Float64Array(N),duck=new Float64Array(N).fill(1),file=music===false?0:own(path.join(root,'music'),/^[^.]/);let ml,mr;
  if(file){const m=load(file,2);ml=new Float64Array(N);mr=new Float64Array(N);for(let i=0;i<N&&i*2+1<m.length;i++){ml[i]=m[i*2];mr[i]=m[i*2+1]}}else[ml,mr]=music===false?[new Float64Array(N),new Float64Array(N)]:beat(N,music);
- const level=(a,b,db)=>{const g=10**(db/20)/(rms(a,0,N)+1e-9);for(let i=0;i<N;i++){a[i]*=g;if(b)b[i]*=g}};if(music!==false)level(ml,mr,-19);
- for(const v of lines){const x=load(path.join(root,v.file)),g=10**(-17/20)/(rms(x,0,x.length)||1),s=Math.round(v.t*R);for(let i=0;i<x.length&&s+i<N;i++)vo[s+i]+=x[i]*g;
-  const a=s-.18*R,b=s+x.length+.3*R;for(let i=Math.max(0,a|0);i<Math.min(N,b);i++)duck[i]=Math.min(duck[i],1-.72*Math.min(1,(i-a)/(.18*R),(b-i)/(.3*R)))}
- const L=new Float64Array(N),Rr=new Float64Array(N);for(let i=0;i<N;i++){const e=Math.min(1,(N-i)/(.5*R)),f=lines.length?.55+.45*duck[i]:1;L[i]=(ml[i]*duck[i]+fl[i]*f+vo[i])*e;Rr[i]=(mr[i]*duck[i]+fr[i]*f+vo[i])*e}
+ const level=(a,b,db)=>{const g=10**(db/20)/(rms(a,0,N)+1e-9);for(let i=0;i<N;i++){a[i]*=g;if(b)b[i]*=g}};if(music!==false)level(ml,mr,lines.length?-27:-19);if(lines.length)for(let i=0;i<N;i++){fl[i]*=.5;fr[i]*=.5}
+ for(const v of lines){const x=load(path.join(root,v.file)),g=10**(-17/20)/(rms(x,0,x.length)||1),s=Math.round(v.t*R);for(let i=0;i<x.length&&s+i<N;i++)vo[s+i]+=x[i]*g;}
+ let vs='';if(lines.length){const voice=speech(vo),bed=speech(ml.map((v,i)=>v+fl[i])),over=(a,b)=>20*Math.log10((rms(voice,a,b)+1e-9)/(rms(bed,a,b)+1e-9)),mid=a=>[...a].sort((p,q)=>p-q)[a.length>>1],all=[],cap=t=>Math.max(0,Math.min(N,Math.round(t*R)));
+  // word times can be 0.06 s off, so each word is measured with that much around it. Otherwise a short word looks silent and the music vanishes for the whole line
+  for(const v of lines){const w=(v.words||[[0,v.t]]).map((q,i,a)=>[q[1]-.06,Math.max(q[1]+.14,(a[i+1]?.[1]??v.end)+.06)].map(t=>cap(t))).filter(q=>q[1]>q[0]+240),r=w.map(q=>over(...q));if(!r.length)continue;
+   const down=Math.min(0,mid(r)-19,Math.min(...r)-14),g=10**(down/20),a=(v.t-.18)*R,b=(v.end+.3)*R;all.push(...r.map(q=>q-down)); // turned down once per line, so it never pumps from word to word
+   for(let i=Math.max(0,a|0);i<Math.min(N,b);i++)duck[i]=Math.min(duck[i],1-(1-g)*Math.min(1,(i-a)/(.18*R),(b-i)/(.3*R)))}
+  vs=`${lines.length}, ${mid(all).toFixed(0)} dB above music and effects (weakest word ${Math.min(...all).toFixed(0)} dB)`}
+ const L=new Float64Array(N),Rr=new Float64Array(N);for(let i=0;i<N;i++){const e=Math.min(1,(N-i)/(.5*R));L[i]=((ml[i]+fl[i])*duck[i]+vo[i])*e;Rr[i]=((mr[i]+fr[i])*duck[i]+vo[i])*e}
  const pre=path.join(out,'pre.wav'),dst=path.join(out,'sound.wav');wav(pre,L,Rr);let g=-14-meter(pre)[0],I,P;
  for(let k=0;k<4;k++){ff(['-v','error','-y','-i',pre,'-af',`volume=${g}dB,aresample=192000,alimiter=limit=0.84:attack=2:release=60:level=0,aresample=48000`,'-c:a','pcm_s24le',dst]);[I,P]=meter(dst);if(Math.abs(I+14)<.15)break;g+=-14-I}fs.unlinkSync(pre);
- let vs='';if(lines.length){let a=0,b=0;for(const v of lines){const i=Math.round(v.t*R),j=Math.min(N,Math.round(v.end*R)),d=ml.slice(i,j).map((q,k)=>q*duck[i+k]);a+=rms(vo,i,j)**2;b+=rms(d,0,j-i)**2}vs=`${lines.length}, ${(10*Math.log10(a/(b||1e-9))).toFixed(0)} dB above the music`}
  return{lufs:I,peak:P,music:file?path.basename(file):music===false?'none':'built-in beat',voice:vs}}
 module.exports=build;build.KIT=KIT;

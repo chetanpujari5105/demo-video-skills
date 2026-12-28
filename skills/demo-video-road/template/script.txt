@@ -1,0 +1,7 @@
+What makes a good day? [0.6]
+Not more lists. [0.5]
+A clear road. [0.7]
+Every task gets a stop. [0.4]
+Every stop gets a time. [0.5]
+And you just drive. [0.8]
+Yourapp. Your day, in order.

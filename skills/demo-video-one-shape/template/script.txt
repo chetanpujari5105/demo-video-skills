@@ -1,0 +1,7 @@
+This is your day. [0.4]
+It's a message. [0.3]
+It's a list. [0.3]
+It's a reminder you almost missed. [0.6]
+One place holds all of it. [0.5]
+Tap, and it's done. [0.7]
+Yourapp. One thing to open.
